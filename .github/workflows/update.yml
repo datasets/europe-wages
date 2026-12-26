@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/build.py
-          python3 scripts/guard.py data/quarterly.csv quarter,country_code quarter 300 4,step=6,own=1,blank=note 0.05 20000
+          python3 scripts/guard.py data/quarterly.csv quarter,country_code quarter 300 4,step=14,own=1,blank=note 0.05 20000
       - uses: datasets/datapressr/.github/actions/data-gate@main
       - name: Commit and push
         run: |
