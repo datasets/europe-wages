@@ -1,0 +1,825 @@
+{
+  "name": "europe-wages",
+  "title": "Wages by European Country, Before and After Inflation, Quarterly",
+  "description": "After inflation an hour's work in the EU pays no more than in 2019. In Italy it pays 5% less, in Hungary a third more. Hourly wages in 30 European countries, before and after inflation, quarter by quarter, for most since 2000.",
+  "keywords": [
+    "real wages Europe",
+    "wage growth",
+    "hourly wages by country",
+    "wages and inflation",
+    "labour cost index",
+    "Italian wages",
+    "Eurostat"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, Labour cost index by NACE Rev. 2 activity, quarterly (lc_lci_r2_q)",
+      "path": "https://doi.org/10.2908/LC_LCI_R2_Q"
+    },
+    {
+      "title": "Eurostat, Harmonised index of consumer prices, monthly index (prc_hicp_minr)",
+      "path": "https://doi.org/10.2908/PRC_HICP_MINR"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "quarterly",
+    "maxLagDays": 300,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "quarterly": {
+          "key": [
+            "quarter",
+            "country_code"
+          ],
+          "dateField": "quarter",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "quarterly",
+      "path": "data/quarterly.csv",
+      "title": "Hourly wages by quarter and country, before and after inflation",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "quarter",
+          "country_code"
+        ],
+        "fields": [
+          {
+            "name": "quarter",
+            "type": "date",
+            "description": "First day of the quarter."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Two-letter country code (GR for Greece). EU27 is the European Union, EA21 the euro area with its 21 members."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or area."
+          },
+          {
+            "name": "hourly_wage_index",
+            "type": "number",
+            "description": "Wages and salaries per hour worked, before tax, in industry, construction and services. Index, average of 2020 = 100, adjusted for season and working days."
+          },
+          {
+            "name": "consumer_price_index",
+            "type": "number",
+            "description": "Consumer prices (HICP), mean of the quarter's three months. Index, average of 2015 = 100."
+          },
+          {
+            "name": "real_wage_index",
+            "type": "number",
+            "description": "Hourly wages divided by consumer prices. Index, average of 2019 = 100."
+          },
+          {
+            "name": "real_wage_index_4_quarter_average",
+            "type": "number",
+            "description": "Mean of the real wage index over this quarter and the three before it. Steadier, as bonuses move from quarter to quarter."
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "description": "Eurostat's mark on the wage figure: provisional, estimate, break (not fully comparable with earlier) or definition differs."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "four-lines",
+      "title": "Italian wages buy less than in 2019, while Poland and Hungary have pulled ahead",
+      "description": "Hourly wages after inflation, average of four quarters, 2019 = 100, by quarter since 2010. The scale starts at 60.",
+      "resources": [
+        "quarterly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.quarter) ? datum.quarter : toDate(datum.quarter + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day >= '2010-01-01'"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'EU27'"
+              },
+              {
+                "filter": "isValid(datum.real_wage_index_4_quarter_average) && datum.real_wage_index_4_quarter_average !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.real_wage_index_4_quarter_average)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#a9b0bb"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2019 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    60,
+                    140
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Quarter from",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "EU, 2019 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'EU27'"
+              },
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.real_wage_index_4_quarter_average)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'EU ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": -8
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2019 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    60,
+                    140
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'IT'"
+              },
+              {
+                "filter": "isValid(datum.real_wage_index_4_quarter_average) && datum.real_wage_index_4_quarter_average !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.real_wage_index_4_quarter_average)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.6,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2019 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    60,
+                    140
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Quarter from",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Italy, 2019 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'IT'"
+              },
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.real_wage_index_4_quarter_average)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Italy ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5,
+              "dy": 8
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2019 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    60,
+                    140
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'PL'"
+              },
+              {
+                "filter": "isValid(datum.real_wage_index_4_quarter_average) && datum.real_wage_index_4_quarter_average !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.real_wage_index_4_quarter_average)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#6b7280"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2019 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    60,
+                    140
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Quarter from",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Poland, 2019 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'PL'"
+              },
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.real_wage_index_4_quarter_average)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Poland ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2019 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    60,
+                    140
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'HU'"
+              },
+              {
+                "filter": "isValid(datum.real_wage_index_4_quarter_average) && datum.real_wage_index_4_quarter_average !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.real_wage_index_4_quarter_average)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#8a909c"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2019 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    60,
+                    140
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Quarter from",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Hungary, 2019 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'HU'"
+              },
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.real_wage_index_4_quarter_average)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Hungary ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2019 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    60,
+                    140
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "since-2019",
+      "title": "Wages have beaten inflation by most in eastern Europe since 2019, and lost to it in Italy",
+      "description": "Change in hourly wages after inflation, 2019 to the year ending in September 2026. Belgium is left out: its figures stop in 2025.",
+      "resources": [
+        "quarterly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 640,
+        "transform": [
+          {
+            "calculate": "isDate(datum.quarter) ? utcFormat(datum.quarter,'%Y-%m-%d') : toString(datum.quarter)",
+            "as": "day"
+          },
+          {
+            "filter": "datum.day == '2026-07-01' && indexof([\"EA21\"], datum.country_code) < 0"
+          },
+          {
+            "calculate": "toNumber(datum.real_wage_index_4_quarter_average)-100",
+            "as": "ch"
+          },
+          {
+            "calculate": "replace((datum.ch < -0.5 ? '-' : datum.ch >= 0.5 ? '+' : '') + format(abs(datum.ch),'.0f'),'-','−') + '%'",
+            "as": "lab"
+          },
+          {
+            "calculate": "max(datum.ch,0)",
+            "as": "pos"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Bulgaria",
+                  "Serbia",
+                  "Lithuania",
+                  "Hungary",
+                  "Croatia",
+                  "Poland",
+                  "Slovenia",
+                  "Romania",
+                  "Latvia",
+                  "Malta",
+                  "Portugal",
+                  "Iceland",
+                  "Greece",
+                  "Slovakia",
+                  "Ireland",
+                  "Estonia",
+                  "Norway",
+                  "Austria",
+                  "Cyprus",
+                  "Netherlands",
+                  "Finland",
+                  "Denmark",
+                  "Czechia",
+                  "European Union",
+                  "Luxembourg",
+                  "Spain",
+                  "Sweden",
+                  "Germany",
+                  "France",
+                  "Italy"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "ch",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change since 2019",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    -12,
+                    68
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "indexof([\"Italy\", \"European Union\"], datum.country) >= 0",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "lab",
+                  "type": "nominal",
+                  "title": "% change since 2019"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Bulgaria",
+                  "Serbia",
+                  "Lithuania",
+                  "Hungary",
+                  "Croatia",
+                  "Poland",
+                  "Slovenia",
+                  "Romania",
+                  "Latvia",
+                  "Malta",
+                  "Portugal",
+                  "Iceland",
+                  "Greece",
+                  "Slovakia",
+                  "Ireland",
+                  "Estonia",
+                  "Norway",
+                  "Austria",
+                  "Cyprus",
+                  "Netherlands",
+                  "Finland",
+                  "Denmark",
+                  "Czechia",
+                  "European Union",
+                  "Luxembourg",
+                  "Spain",
+                  "Sweden",
+                  "Germany",
+                  "France",
+                  "Italy"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "pos",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change since 2019",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    -12,
+                    68
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
