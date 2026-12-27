@@ -11,12 +11,12 @@ factcheck: independent agent, 27 December 2026
 
 Page: https://datahub.io/core/europe-wages
 
-Hook: After inflation, an hour's work in the EU pays no more than in 2019.
+Hook: After inflation, an hour's work in the EU pays about what it did in 2019.
 
 One line: Hourly wages in 30 European countries, before and after inflation, quarter by quarter.
 
 Post (own channels):
-- After inflation, an hour's work in the EU pays no more than in 2019. In Italy it pays 5% less, in Hungary a third more. Every country, quarter by quarter: https://datahub.io/core/europe-wages
+- After inflation, an hour's work in the EU pays about what it did in 2019. In Italy it pays 5% less, in Hungary a third more. Every country, quarter by quarter: https://datahub.io/core/europe-wages
 
 Credit: Source: Eurostat.
 
@@ -27,7 +27,7 @@ Companion story angle: Why have Italian wages stood still?
 ## bluesky
 
 ```
-After inflation, an hour's work in the EU pays no more than in 2019. In Italy it pays 5% less, in Hungary a third more. Every country, quarter by quarter: {link}
+After inflation, an hour's work in the EU pays about what it did in 2019. In Italy it pays 5% less, in Hungary a third more. Every country, quarter by quarter: {link}
 ```
 
 approve:

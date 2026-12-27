@@ -52,6 +52,6 @@ for g, (code, name) in sorted(GEO.items(), key=lambda t: (t[1][0] not in ("EU27"
     for q in k:
         y, n = int(q[:4]), int(q[-1]); last4 = [f"{y - (n - j <= 0)}-Q{(n - j - 1) % 4 + 1}" for j in range(4)]
         rows.append({"quarter": f"{y}-{n * 3 - 2:02d}-01", "country_code": code, "country": name, "hourly_wage_index": f"{w[q]:.1f}", "consumer_price_index": f"{pq[q]:.2f}" if q in pq else "",
-                     "real_wage_index": f"{real[q]:.1f}" if q in real else "", "real_wage_index_4_quarter_average": f"{sum(real[x] for x in last4) / 4:.1f}" if all(x in real for x in last4) else "", "note": flags.get((g, q), "")})
+                     "real_wage_index": f"{real[q]:.2f}" if q in real else "", "real_wage_index_4_quarter_average": f"{sum(real[x] for x in last4) / 4:.2f}" if all(x in real for x in last4) else "", "note": flags.get((g, q), "")})
 with open(ROOT / "data" / "quarterly.csv", "w", newline="") as h: w = csv.DictWriter(h, list(rows[0]), lineterminator="\n"); w.writeheader(); w.writerows(rows)
 print(len(rows), "rows,", len(GEO), "areas, to", max(x["quarter"] for x in rows))

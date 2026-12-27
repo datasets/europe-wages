@@ -1,7 +1,7 @@
 {
   "name": "europe-wages",
   "title": "Wages by European Country, Before and After Inflation, Quarterly",
-  "description": "After inflation an hour's work in the EU pays no more than in 2019. In Italy it pays 5% less, in Hungary a third more. Hourly wages in 30 European countries, before and after inflation, quarter by quarter, for most since 2000.",
+  "description": "After inflation an hour's work in the EU pays about what it did in 2019. In Italy it pays 5% less, in Hungary a third more. Hourly wages in 30 European countries, before and after inflation, quarter by quarter, for most since 2000.",
   "keywords": [
     "real wages Europe",
     "wage growth",
@@ -108,7 +108,7 @@
     {
       "name": "four-lines",
       "title": "Italian wages buy less than in 2019, while Poland and Hungary have pulled ahead",
-      "description": "Hourly wages after inflation, average of four quarters, 2019 = 100, by quarter since 2010. The scale starts at 60.",
+      "description": "Hourly wages after inflation, average of four quarters, 2019 = 100, by quarter since 2010. Hungary's figures before 2019 are not fully comparable. The scale starts at 60.",
       "resources": [
         "quarterly"
       ],
